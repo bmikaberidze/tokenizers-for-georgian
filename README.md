@@ -11,52 +11,136 @@ We observe that larger vocabulary sizes for subword tokenizers generally lead to
 Additionally, the token-free method is consistently outperformed by all other tokenizers.
 Taken together, our comprehensive evaluation of tokenizers will be highly valuable in making informed tokenization choices in future language model developments for Georgian.
 
-This research was partially supported by the European Union under Horizon Europe project [**GAIN**](https://www.gain-twinning.eu/) (no.101078950).
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+### Step 1: Clone the Repository
+First, clone this repository to your local machine:
+
+```bash
+git clone https://git.opendfki.de/philipp.mueller/icnlsp24.git
+cd icnlsp24
+```
+
+### Step 2: Set Up the Environment
+
+#### Using Pip
+To install the required packages with pip, use the following requirements file:
+
+```bash
+pip install -r requirements/nlpka.pip.require.txt
+```
+
+#### Using Conda
+To set up the environment with Conda, use the provided environment file:
+
+```bash
+conda env create -f requirements/nlpka.conda.env.yml
+```
+
+#### Using Docker
+
+For a Docker image with GPU support (CUDA 11.7 and cuDNN 8)
+Build the GPU-enabled Docker image with this Dockerfile:
+
+```bash
+docker build -f dockerfiles/nlpka-pytorch-cuda11.7-cudnn8.dockerfile -t nlpka-gpu-image .
+```
+
+For a Docker image without GPU support
+Build the Docker image from the following Dockerfile:
+
+```bash
+docker build -f dockerfiles/nlpka.dockerfile -t nlpka-image .
+```
+
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+This project provides various scripts for training tokenizers, preprocessing data, and training or fine-tuning language models on specific tasks. Below are examples of how to use each of these functionalities.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### General Information about Configurations
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Configuration files are located in the `configs/storage` directory under appropriate folders (e.g., `dataset`, `language_model`, `tokenizer`). Each following script is configured to automatically search for its relevant configuration file in these directories, so you only need to specify the config name.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+You can customize any configuration file to fit your specific needs.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### 1. Training a Tokenizer Model
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+To train a tokenizer, run the script with the specified configuration name:
+
+```bash
+python -m nlpka.tokenizers.scripts.train <config_name>
+```
+
+**Possible config names:**
+- `byte_level_bpe`
+- `workpiece`
+- `native_sentpiece`
+
+**Example:**
+```bash
+python -m nlpka.tokenizers.scripts.train byte_level_bpe
+```
+
+### 2. Preprocess and Tokenize Corpus
+
+To preprocess and tokenize a corpus, use the following command:
+
+```bash
+python -m nlpka.datasets.scripts.run_preproc preprocess
+```
+
+This will apply the preprocessing steps defined in the configuration `preprocess`.
+
+### 3. Pre-Train, Fine-Tune, and Evaluate Language Models
+
+To pre-train, fine-tune, or evaluate a language model on downstream tasks, specify the configuration name in the following script:
+
+```bash
+python -m nlpka.models.scripts.run <config_name>
+```
+
+**Available Config Names for Different Tasks:**
+
+- **Pre-Training:**
+  - `train/mlm` – Masked Language Modeling
+
+- **Fine-Tuning:**
+  - `finetune/mlm` – Masked Language Modeling
+  - `finetune/ner` – Named Entity Recognition
+  - `finetune/ud_upos` – Universal Part-of-Speech Tagging (UPOS)
+  - `finetune/ud_xpos` – Universal Part-of-Speech Tagging (XPOS)
+  - `finetune/toxd` – Toxicity Detection
+  - `finetune/sa_gss` – Sentiment Analysis on Georgian Sentiment Analysis dataset
+
+- **Evaluation:**
+  - `eval/all` – Evaluate model on all available downstream tasks
+
+**Example for Fine-Tuning on NER:**
+```bash
+python -m nlpka.models.scripts.run finetune/ner
+```
+
+This setup allows flexibility for various tasks with minimal adjustments to the configurations. Modify and customize config files as necessary for your experiments.
+
+## Authors
+
+**Beso Mikaberidze**, MICM Georgia, <beso.mikaberidze@gmail.com>  
+**Teimuraz Saghinadze**, MICM Georgia  
+**Guram Mikaberidze**, UWYO USA  
+**Raphael Kalandadze**, MICM Georgia  
+**Konstantine Pkhakadze**, GTU Georgia  
+**Josef van Genabith**, DFKI Germany  
+**Simon Ostermann**, DFKI Germany  
+**Lonneke van der Plas**, IDIAP Switzerland  
+**Philipp Müller**, DFKI Germany, <philipp.mueller@dfki.de>  
+
+## Acknowledgements
+This research was partially supported by the European Union under Horizon Europe project [**GAIN**](https://www.gain-twinning.eu/) (GA \#101078950) and **DisAI** - Improving scientific excellence and creativity in combating disinformation with artificial intelligence and language technologies (GA \#101079164), as well as the BMBF-funded project **TRAILS** (01IW24005).
 
 ## License
-For open source projects, say how it is licensed.
+This project is licensed under the **Non-Commercial Open Source License**.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+You may use, modify, and distribute this code for non-commercial purposes only. Any commercial use, redistribution, or sublicensing requires explicit permission from the author.
+
+**Disclaimer**: This software is provided "as-is" without any warranties. Use at your own risk.
