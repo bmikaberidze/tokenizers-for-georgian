@@ -39,14 +39,14 @@ conda env create -f requirements/nlpka.conda.env.yml
 
 #### Using Docker
 
-For a Docker image with GPU support (CUDA 11.7 and cuDNN 8)
+- For a Docker image with GPU support (CUDA 11.7 and cuDNN 8)
 Build the GPU-enabled Docker image with this Dockerfile:
 
 ```bash
 docker build -f dockerfiles/nlpka-pytorch-cuda11.7-cudnn8.dockerfile -t nlpka-gpu-image .
 ```
 
-For a Docker image without GPU support
+- For a Docker image without GPU support
 Build the Docker image from the following Dockerfile:
 
 ```bash
@@ -92,9 +92,9 @@ python -m nlpka.datasets.scripts.run_preproc preprocess
 
 This will apply the preprocessing steps defined in the configuration `preprocess`.
 
-### 3. Pre-Train, Fine-Tune, and Evaluate Language Models
+### 3. Pre-Train, Fine-Tune, and Evaluate BERT
 
-To pre-train, fine-tune, or evaluate a language model on downstream tasks, specify the configuration name in the following script:
+To pre-train, fine-tune, or evaluate a BERT on downstream tasks, specify the configuration name in the following script:
 
 ```bash
 python -m nlpka.models.scripts.run <config_name>
@@ -103,22 +103,22 @@ python -m nlpka.models.scripts.run <config_name>
 **Available Config Names for Different Tasks:**
 
 - **Pre-Training:**
-  - `train/mlm` – Masked Language Modeling
+  - `bert/train/mlm` – Masked Language Modeling
 
 - **Fine-Tuning:**
-  - `finetune/mlm` – Masked Language Modeling
-  - `finetune/ner` – Named Entity Recognition
-  - `finetune/ud_upos` – Universal Part-of-Speech Tagging (UPOS)
-  - `finetune/ud_xpos` – Universal Part-of-Speech Tagging (XPOS)
-  - `finetune/toxd` – Toxicity Detection
-  - `finetune/sa_gss` – Sentiment Analysis on Georgian Sentiment Analysis dataset
+  - `bert/finetune/mlm` – Masked Language Modeling
+  - `bert/finetune/ner` – Named Entity Recognition
+  - `bert/finetune/ud_upos` – Part-of-Speech Tagging (Universal Dependencies UPOS)
+  - `bert/finetune/ud_xpos` – Part-of-Speech Tagging (Universal Dependencies XPOS)
+  - `bert/finetune/toxd` – Toxicity Detection
+  - `bert/finetune/sa_gss` – Sentiment Analysis
 
 - **Evaluation:**
-  - `eval/all` – Evaluate model on all available downstream tasks
+  - `bert/eval/all` – Evaluate model on all available downstream tasks
 
 **Example for Fine-Tuning on NER:**
 ```bash
-python -m nlpka.models.scripts.run finetune/ner
+python -m nlpka.models.scripts.run bert/finetune/ner
 ```
 
 This setup allows flexibility for various tasks with minimal adjustments to the configurations. Modify and customize config files as necessary for your experiments.
