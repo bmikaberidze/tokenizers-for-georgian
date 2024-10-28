@@ -1,0 +1,43 @@
+eval:
+    and_terminate: false
+    before_training: true
+    after_training: true
+    metric_groups:        
+    -   names: 
+        - seqeval
+        args:
+        -
+        # suffix: True if the IOB prefix is after type, False otherwise. default: False
+        # scheme: default: None. Specify target tagging scheme. Should be one of ["IOB1", "IOB2", "IOE1", "IOE2", "IOBES", "BILOU"].
+        # mode:  default: None. Whether to count correct entity labels with incorrect I/B tags as true positives or not. If you want to only count exact matches, pass mode="strict".
+        # sample_weight: default: None. Array-like of shape (n_samples,), weights for individual samples.
+        # zero_division: Which value to substitute as a metric value when encountering zero division. Should be on of 0, 1, "warn". "warn" acts as 0, but the warning is raised.
+    -   names: 
+        - accuracy
+        args:
+        -
+        # normalize (`boolean`): If set to False, returns the number of correctly classified samples. Otherwise, returns the fraction of correctly classified samples. Defaults to True.
+        # sample_weight (`list` of `float`): Sample weights Defaults to None.
+    -   names:         
+        - f1
+        - precision
+        - recall
+        args:
+        # labels (`list` of `int`):  Defaults to None. The set of labels to include when `average` is not set to `'binary'`. If `average` is `None`, it should be the label order. Labels present in the data can be excluded, for example to calculate a multiclass average ignoring a majority negative class. Labels not present in the data will result in 0 components in a macro average. For multilabel targets, labels are column indices. By default, all labels in `predictions` and `references` are used in sorted order.
+        # pos_label (`int`): Defaults to 1. The class to be considered the positive class, in the case where `average` is set to `binary`.
+        # sample_weight (`list` of `float`): Sample weights Defaults to None.
+        # not for f1: zero_division (`int` or `string`): Sets the value to return when there is a zero division. Defaults to 'warn'.
+        # average (`string`): Defaults to `'binary'`. This parameter is required for multiclass/multilabel targets. If set to `None`, the scores for each class are returned. Otherwise, this determines the type of averaging performed on the data.
+        - average: macro # Defaults to `'binary'`. If set to `None`, the scores for each class are returned. Otherwise, this determines the type of averaging performed on the data.
+            # - 'binary': Only report results for the class specified by `pos_label`. This is applicable only if the classes found in `predictions` and `references` are binary.
+            # - 'micro': Calculate metrics globally by counting the total true positives, false negatives and false positives.
+            # - 'macro': Calculate metrics for each label, and find their unweighted mean. This does not take label imbalance into account.
+            # - 'weighted': Calculate metrics for each label, and find their average weighted by support (the number of true instances for each label). This alters `'macro'` to account for label imbalance. This option can result in an F-score that is not between precision and recall.
+            # - 'samples': Calculate metrics for each instance, and find their average (only meaningful for multilabel classification).
+
+    filter_by_prefixes: false
+    prediction_axis: -1
+    filter_padded: false
+    label_id_to_name: false
+    flatten: false
+    downstream_tasks: false

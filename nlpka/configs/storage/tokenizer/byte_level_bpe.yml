@@ -1,0 +1,46 @@
+mode: train # train | finetune
+
+model: 
+    type: byte_level_bpe # wordpiece | byte_level_bpe | byte_level | sentpiece_bpe | sentpiece_unigram | native_sentpiece
+    vocab_size: 1000
+
+corpora:
+    dirs:
+        # - corpora/cge
+        # - corpora/wiki
+        # - raw/all
+        - raw/all
+    files:
+        # - kast_lid_dedup_1000_train
+        # - kast_lid_dedup_1000_train
+        - text_near
+        # - text_near/subset/0.2/text_near_train
+
+fast_model_args:
+    truncation_side: right
+    padding_side: right
+
+model_args:
+    add_prefix_space: True # default: False - Whether to add a space to the first word if there isn't already one. This lets us treat `hello` exactly like `say hello`.
+    lowercase: False
+    dropout: null # default: None - A float between 0 and 1 that represents the BPE dropout to use.
+    unicode_normalizer: null # default: None - NFC, NFKC, NFD, NFKD, None
+    continuing_subword_prefix: null # default: None - The prefix to attach to subword units that don't represent a beginning of word.
+    end_of_word_suffix: null # default: None - The suffix to attach to subword units that represent an end of word.
+    trim_offsets: True # default: False - Whether to trim the whitespaces from the produced offsets. By default, the ByteLevel BPE might include whitespaces in the produced tokens.
+
+normalizer_args:
+    bert:
+        clean_text: True
+        handle_chinese_chars: False
+        strip_accents: False
+        lowercase: False
+
+training_args:
+    min_frequency: 2
+    show_progress: True
+
+# While loading configuration 
+# this parameters are added to the environment variables
+env:
+    TOKENIZERS_PARALLELISM: 'true' # 'true' | 'false' 

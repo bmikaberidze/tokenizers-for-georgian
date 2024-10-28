@@ -1,0 +1,192 @@
+mode: train # train | finetune  | test
+
+task:
+    category: language_modeling # language_modeling | text_classification | token_classification
+    name: mlm # Masked Language Modeling
+
+model:
+    architecture: bert # bert | roberta | xlnet | electra | xlm
+    pretrained:
+        source: null # null | local | huggingface
+        name: null
+        time_id: null
+        checkpoint: null
+
+tokenizer:
+    source: huggingface # local | huggingface
+    name: google/byt5-small
+    type: byte_level # null | wordpiece | sentpiece
+    algorithm: null
+
+ds:
+    category: raw # benchmarks | corpora | collections | raw
+    dirs: high_quality/text_near/subset/0.2/text_near/byte_level/google/byt5-small/short/splits
+    name: null
+    type: huggingface_saved # text | csv | huggingface_saved
+    comes_with_splits: 
+        train: true
+        test: true
+        validation: true
+    input:
+        key: text
+    label: null
+    preproc_rules: null
+
+eval:
+    before_training: false
+    after_training: true
+    metrics:
+        - accuracy
+        # - perplexity
+    filter_by_prefixes: false
+    prediction_axis: -1
+    filter_padded: true
+    label_id_to_name: false
+    flatten: true # eval_do_concat_batches from training args ? 
+    # avarage: null # null, binary, macro | micro | weighted
+    downstream_tasks: null
+        # not_while_training: true
+        # config_names:
+        #     - bert/finetune/ner
+        #     - bert/finetune/ud_xpos
+        #     - bert/finetune/toxd
+        #     - bert/finetune/sa
+        #     # - bert/finetune/ud_upos
+
+test:
+    report_to_wandb: true
+    save_predictions: false
+    
+data_collator:
+    mlm: true
+    mlm_probability: 0.15
+    return_tensors: 'pt'
+
+model_config:
+    # hidden_size: 768
+    # num_hidden_layers: 12
+    # num_attention_heads: 12
+    hidden_size: 512 # 768
+    num_hidden_layers: 8 # 12
+    num_attention_heads: 8 # 12
+    intermediate_size: 3072
+    max_position_embeddings: 2048 # 512 / 1024 / 2048 / 4096
+    # Set dropout to 0
+    # hidden_dropout_prob: 0.0
+    # attention_probs_dropout_prob: 0.0
+
+custom_training_args:
+    train_batch_shuffle: true
+    eval_batch_shuffle: true
+    test_batch_shuffle: true
+
+training_args:
+    num_train_epochs: 30
+    per_device_train_batch_size: 44
+    gradient_accumulation_steps: 2 # default: 1 | Accumulate gradients over x steps before updating | Increase if you're okay with slower but more memory-efficient training
+    per_device_eval_batch_size: 44
+    eval_accumulation_steps: 2 # default: None
+
+    eval_delay: 0 # (float, optional) — Number of epochs or steps to wait for before the first evaluation can be performed, depending on the evaluation_strategy.
+    evaluation_strategy: epoch # "steps" or "epoch" for evaluation at the end of each epoch
+    # eval_steps: 20  # How often to run evaluation during training
+    fp16: true
+    tf32: false
+
+    save_strategy: epoch
+    # save_safetensors: false
+    # save_steps: 20
+    save_total_limit: 1
+    overwrite_output_dir: true
+
+    load_best_model_at_end: true # the best model (in terms of evaluation metric) is loaded at the end of training    
+    metric_for_best_model: accuracy # specify the metric to determine the 'best' model
+    greater_is_better: true # whether a larger metric value is better
+
+    logging_strategy: steps
+    logging_first_step: true
+    logging_steps: 500
+    report_to: wandb # wandb | none
+
+    log_level: debug # (str, optional, defaults to passive) — Logger log level to use on the main process. Possible choices are the log levels as strings: ‘debug’, ‘info’, ‘warning’, ‘error’ and ‘critical’, plus a ‘passive’ level which doesn’t set anything and keeps the current log level for the Transformers library (which will be "warning" by default).
+    # log_on_each_node: true # (bool, optional, defaults to True) — In multinode distributed training, whether to log using log_level once per node, or only on the main node.
+    # debug: underflow_overflow # (str or list of DebugOption, optional, defaults to "") — Enable one or more debug features. This is an experimental feature. Possible options are: "underflow_overflow": detects overflow in model’s input/outputs and reports the last frames that led to the event "tpu_metrics_debug": print debug metrics on TPU The options should be separated by whitespaces.
+
+    warmup_ratio: 0.01 # learning rate warmup - 1% of total training steps
+    # warmup_steps: 100 # learning rate warmup - explicit number of warmup steps
+    learning_rate: 5e-5 # default: 5e-5 - The initial learning rate for AdamW
+    weight_decay: 0.01 # default: 0.0 - Weight decay for AdamW if we apply some # regularization
+    adam_beta1: 0.9 # default: 0.99 - Beta1 for AdamW optimizer
+    adam_beta2: 0.999 # default: 0.999 - Beta2 for AdamW optimizer
+    adam_epsilon: 1e-8 # default: 1e-8 - Epsilon for AdamW optimizer
+    max_grad_norm: 1.0 # default: 1.0 - Max gradient norm
+    push_to_hub: false
+    
+    torch_compile: true # (bool, optional, defaults to False) — Whether or not to compile the model using PyTorch 2.0 torch.compile. This will use the best defaults for the torch.compile API. You can customize the defaults with the argument torch_compile_backend and torch_compile_mode but we don’t guarantee any of them will work as the support is progressively rolled in in PyTorch. This flag and the whole compile API is experimental and subject to change in future releases.
+    # torch_compile_backend: inductor (str, optional) — The backend to use in torch.compile. If set to any value, torch_compile will be set to True. Refer to the PyTorch doc for possible values and note that they may change across PyTorch versions. This flag is experimental and subject to change in future releases.
+    # torch_compile_mode (str, optional) — The mode to use in torch.compile. If set to any value, torch_compile will be set to True. Refer to the PyTorch doc for possible values and note that they may change across PyTorch versions. This flag is experimental and subject to change in future releases.
+    # torchdynamo (str, optional) — If set, the backend compiler for TorchDynamo. Possible choices are "eager", "aot_eager", "inductor", "nvfuser", "aot_nvfuser", "aot_cudagraphs", "ofi", "fx2trt", "onnxrt" and "ipex".
+
+    # dataloader_num_workers: 6 # default: 0 - spawn several workers to preload data faster. During training, watch the GPU utilization stats; if it’s far from 100%, experiment with increasing the number of workers.
+    # dataloader_prefetch_factor: 1 # default: null - Number of batches loaded in advance by each worker. 2 means there will be a total of 2 * num_workers batches prefetched across all workers.
+    # dataloader_pin_memory: true # default: true - ensures the data gets preloaded into the pinned memory on CPU and typically leads to much faster transfers from CPU to GPU memory.
+    # dataloader_persistent_workers: true # default: false - If true, the data loader will not reset the workers after each epoch, which can be a significant time saver if the data loading is slow.
+    # dataloader_drop_last: false # (bool, optional, defaults to False) — Whether to drop the last incomplete batch (if the length of the dataset is not divisible by the batch size) or not.
+    
+    group_by_length: true # Whether to group samples by length or not while batching
+    length_column_name: length
+    remove_unused_columns: true # (bool, optional, defaults to True) — Whether or not to automatically remove the columns unused by the model forward method.
+    
+    # neftune_noise_alpha: true # (Optional[float]) — If not None, this will activate NEFTune noise embeddings. This can drastically improve model performance for instruction fine-tuning. Check out the original paper and the original code. Support transformers PreTrainedModel and also PeftModel from peft.
+    past_index: -1 # (int, optional, defaults to -1) — Some models like TransformerXL or XLNet can make use of the past hidden states for their predictions. If this argument is set to a positive int, the Trainer will use the corresponding output (usually index 2) as the past state and feed it to the model at the next training step under the keyword argument mems.
+    jit_mode_eval: false # (bool, optional, defaults to False) — Whether or not to use PyTorch jit trace for inference.
+    use_ipex: false # (bool, optional, defaults to False) — Use Intel extension for PyTorch when it is available. IPEX installation.
+    
+    # distributed training
+    local_rank: -1 # [0,1,2] # (int, optional, defaults to -1) — Rank of the process during distributed training.
+    # ddp_backend: nccl # (str, optional) — The backend to use for distributed training. Must be one of "nccl", "mpi", "ccl", "gloo", "hccl".
+    ddp_find_unused_parameters: false
+    # ddp_bucket_cap_mb (int, optional) — When using distributed training, the value of the flag bucket_cap_mb passed to DistributedDataParallel.
+    # ddp_broadcast_buffers (bool, optional) — When using distributed training, the value of the flag broadcast_buffers passed to DistributedDataParallel. Will default to False if gradient checkpointing is used, True otherwise.
+    full_determinism: false # (bool, optional, defaults to False) — If True, enable_full_determinism() is called instead of set_seed() to ensure reproducible results in distributed training. Important: this will negatively impact the performance, so only use it for debugging.
+    ddp_timeout: 1800 # (int, optional, defaults to 1800) — The timeout for torch.distributed.init_process_group calls, used to avoid GPU socket timeouts when performing slow operations in distributed runnings. Please refer the [PyTorch documentation] (https://pytorch.org/docs/stable/distributed.html#torch.distributed.init_process_group) for more information.
+    # split_batches: false # (bool, optional) — Whether or not the accelerator should split the batches yielded by the dataloaders across the devices during distributed training. If set to True, the actual batch size used will be the same on any kind of distributed processes, but it must be around multiple of the number of processes you are using (such as GPUs).
+    # include_num_input_tokens_seen: false # (bool, optional) — Whether or not to track the number of input tokens seen throughout training. May be slower in distributed training as gather operations must be called.
+
+    # deepspeed (str or dict, optional) — Use Deepspeed. This is an experimental feature and its API may evolve in the future. The value is either the location of DeepSpeed json config file (e.g., ds_config.json) or an already loaded json file as a dict”
+
+    # accelerator_config: # (str, dict, or AcceleratorConfig, optional) — Config to be used with the internal Accelerator implementation. The value is either a location of accelerator json config file (e.g., accelerator_config.json), an already loaded json file as dict, or an instance of AcceleratorConfig.
+    #     # A list of config and its options:
+    #     split_batches: true # (bool, optional, defaults to False): Whether or not the accelerator should split the batches yielded by the dataloaders across the devices. If True the actual batch size used will be the same on any kind of distributed processes, but it must be a round multiple of the num_processes you are using. If False, actual batch size used will be the one set in your script multiplied by the number of processes.
+    #     even_batches: true # (bool, optional, defaults to True): If set to True, in cases where the total batch size across all processes does not exactly divide the dataset, samples at the start of the dataset will be duplicated so the batch can be divided equally among all workers.
+    #     use_seedable_sampler: true # (bool, optional, defaults to True): Whether or not use a fully seedable random sampler (accelerate.data_loader.SeedableRandomSampler). Ensures training results are fully reproducable using a different sampling technique. While seed-to-seed results may differ, on average the differences are neglible when using multiple different seeds to compare. Should also be ran with ~utils.set_seed for the best results.
+    #     # dispatch_batches (bool, optional): If set to True, the dataloader prepared by the Accelerator is only iterated through on the main process and then the batches are split and broadcast to each process. Will default to True for DataLoader whose underlying dataset is an IterableDataset, False otherwise.
+
+# ValueError: Currently --debug underflow_overflow is not supported under DP. Please use DDP (torchrun or torch.distributed.launch (deprecated)).
+
+cuda:
+    empty_cache_steps: null
+
+# While loading configuration 
+# this parameters are added to the environment variables
+env:
+    # CUDA_LAUNCH_BLOCKING: '1'
+
+    # OMP_NUM_THREADS: '64' # The number of threads used by PyTorch for CPU operations
+    # CUDA_VISIBLE_DEVICES: '0,1,2'
+    # CUDA_VISIBLE_DEVICES: '0'
+    # CUDA_LAUNCH_BLOCKING: '1' # This forces CUDA to perform operations synchronously, which can help in debugging but may decrease performance.
+    # ACCELERATE_TORCH_DEVICE: 'cuda' # 'cuda:0' | 'cuda:1' | 'cuda:2' | 'cuda:3'
+    ACCELERATE_DEBUG_MODE: 'true' # 'true' | 'false'
+    # ACCELERATE_USE_SAGEMAKER: 'true' # 'true' | 'false'
+    # ACCELERATE_SAGEMAKER_DISTRIBUTED_TYPE: 'DATA_PARALLEL' # NO | DATA_PARALLEL | MODEL_PARALLEL
+
+    # ACCELERATE_USE_DEEPSPEED: 'false' # 'true' | 'false'
+
+    PYTORCH_CUDA_ALLOC_CONF: null # max_split_size_mb:128
+    # huggingface/tokenizers: The current process just got forked, after parallelism has already been used. 
+    # Disabling parallelism to avoid deadlocks...
+    # To disable this warning, you can either:
+    #         - Avoid using `tokenizers` before the fork if possible
+    #         - Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    TOKENIZERS_PARALLELISM: 'false' # 'true' | 'false' 

@@ -1,0 +1,40 @@
+mode: train # train | finetune
+
+model: 
+    type: wordpiece # wordpiece | byte_level_bpe | byte_level | sentpiece_bpe | sentpiece_unigram | native_sentpiece
+    vocab_size: 1000
+
+corpora:
+    dirs:
+        # - corpora/cge
+        # - corpora/wiki
+        # - raw/all
+        - raw/all
+    files:
+        # - kast_lid_dedup_1000_train
+        # - kast_lid_dedup_1000_train
+        - text_near
+        # - text_near/subset/0.2/text_near_train
+
+fast_model_args:
+    truncation_side: right
+    padding_side: right
+
+model_args:
+    clean_text: True
+    handle_chinese_chars: False # default: None
+    strip_accents: False # default: None
+    lowercase: False # default: True
+    wordpieces_prefix: '##'
+
+training_args:
+    min_frequency: 2
+    limit_alphabet: 150
+    initial_alphabet: []
+    show_progress: True
+    wordpieces_prefix: '##'
+
+# While loading configuration 
+# this parameters are added to the environment variables
+env:
+    TOKENIZERS_PARALLELISM: 'true' # 'true' | 'false' 

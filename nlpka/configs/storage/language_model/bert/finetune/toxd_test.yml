@@ -1,0 +1,163 @@
+mode: finetune # train | finetune  | test
+
+task:
+    category: text_classification # null | text_classification | token_classification
+    name: toxd # Toxicity Detection
+
+model:
+    architecture: bert # bert | roberta | xlnet | electra | xlmr
+    pretrained:
+        source: local
+        name: null
+        time_id: 20240602125403
+        # 20240614153547_20240602125403_0_88_high_quality|text_near|subset|0.2|text_near|byte_level_bpe|all_64k|bert|long|splits
+        checkpoint: null
+
+tokenizer:
+    # source: local # local | huggingface
+    # name: high_quality_14k/bert
+    source: local
+    name: all_64k/bert
+    type: byte_level_bpe # null | wordpiece | sentpiece
+    algorithm: null
+ 
+ds:
+    category: benchmarks # benchmarks | corpora | collections | raw
+    dirs: text_classification/toxd # sa/imdb_reviews_ka | sa/google_maps_reviews
+    name: comments # tiny_ | small_ | binary_balanced_
+    type: csv # text | csv | huggingface_saved
+    comes_with_splits: 
+        train: true
+        test: false
+        validation: false
+    input:
+        key: comment
+    label:
+        key: toxity_label
+        number: 2
+        names:
+            -    
+    preproc_rules:
+        subset:
+            run: true
+            use: 0.2 # Use only (X*100)% of the dataset
+            save_as:  false # false | txt
+        tokenize:
+            run: true
+            pre_rules:
+                label:
+                    standardize_key: true
+                    name_to_id: false
+                split_sentences: null # null | kast | nltkst | spacyst
+            rules:
+                max_length: 512
+                padding: false # max_length | true (longest) | false (do_not_pad) 
+                truncation: true
+                add_special_tokens: true
+                return_special_tokens_mask: false
+                return_token_type_ids: false
+                return_length: true
+                return_tensors: np
+                is_split_into_words: false
+            post_rules:
+                concat_samples: null
+                    # min_len: 32
+                    # min_len_multiplier: 2
+                    # padd: false
+                sort_by_len: false
+            save_as: false # false | huggingface
+        split_by_tokens_len:
+            run: false
+            treshold: 128
+            save_as: huggingface # false | huggingface
+        split:
+            run: true
+            test: 0.1
+            validation: 0.1
+            shuffle: true
+            save_as: huggingface # false | txt | huggingface
+
+eval:
+    and_terminate: false
+    before_training: true
+    after_training: true
+    metric_groups:
+    -   names: 
+        - accuracy 
+        - f1
+        - precision
+        - recall
+    filter_by_prefixes: false
+    prediction_axis: -1
+    filter_padded: false
+    label_id_to_name: false
+    flatten: false
+    downstream_tasks: false
+
+test:
+    report_to_wandb: true
+    save_predictions: true
+
+data_collator:
+    padding: true # true | max_length | false
+    return_tensors: 'pt'
+
+training_args:
+    num_train_epochs: 1
+    per_device_train_batch_size: 64
+    gradient_accumulation_steps: 1 # default: 1 | Accumulate gradients over x steps before updating | Increase if you're okay with slower but more memory-efficient training
+    per_device_eval_batch_size: 64
+    eval_accumulation_steps: 1 # default: None
+
+    evaluation_strategy: epoch  # "steps" or "epoch" for evaluation at the end of each epoch
+    # eval_steps: 20  # How often to run evaluation during training
+    fp16: true
+
+    save_strategy: 'no' # no / steps / epoch
+    # save_safetensors: false
+    # save_steps: 10
+    # save_total_limit: 1
+    # overwrite_output_dir: true
+    # load_best_model_at_end: true     # the best model (in terms of evaluation metric) is loaded at the end of training    
+    # metric_for_best_model: accuracy # specify the metric to determine the 'best' model
+    # greater_is_better: true # whether a larger metric value is better
+
+    logging_strategy: steps
+    logging_first_step: true
+    logging_steps: 500
+    report_to: wandb # wandb | none
+
+    warmup_ratio: 0.01 # learning rate warmup - 1% of total training steps
+    # warmup_steps: 100 # learning rate warmup - explicit number of warmup steps
+    learning_rate: 2e-5 # default: 5e-5 - The initial learning rate for AdamW
+    lr_scheduler_type: linear # linear | cosine | cosine_with_restarts | polynomial | constant | constant_with_warmup
+    weight_decay: 0.1 # default: 0.0 - Weight decay for AdamW if we apply some # regularization
+    adam_beta1: 0.9 # default: 0.99 - Beta1 for AdamW optimizer
+    adam_beta2: 0.999 # default: 0.999 - Beta2 for AdamW optimizer
+    adam_epsilon: 1e-8 # default: 1e-8 - Epsilon for AdamW optimizer
+    max_grad_norm: 1.0 # default: 1.0 - Max gradient norm
+    push_to_hub: false
+
+    group_by_length: true # Whether to group samples by length or not while batching
+    length_column_name: length
+
+custom_training_args:
+    train_batch_shuffle: true
+    eval_batch_shuffle: true
+    test_batch_shuffle: true
+
+cuda:
+    empty_cache_steps: null
+
+# While loading configuration 
+# this parameters are added to the environment variables
+env:
+    # CUDA_LAUNCH_BLOCKING: '1'
+    PYTORCH_CUDA_ALLOC_CONF: null # max_split_size_mb:128
+
+    # huggingface/tokenizers: The current process just got forked, after parallelism has already been used. 
+    # Disabling parallelism to avoid deadlocks...
+    # To disable this warning, you can either:
+    #         - Avoid using `tokenizers` before the fork if possible
+    #         - Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    TOKENIZERS_PARALLELISM: 'false' # 'true' | 'false' 

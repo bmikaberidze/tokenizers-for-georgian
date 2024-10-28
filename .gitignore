@@ -1,0 +1,21 @@
+.env
+
+.DS_Store
+*.DS_Store
+
+__pycache__
+.ipynb_checkpoints
+
+!__init__.py
+
+**cache*
+!*cache.py
+
+wandb
+
+nlpka/tools/fb/lid.176.bin
+
+# nlpka/datasets/storage/
+# nlpka/tokenizers/storage/
+# nlpka/models/storage/
+# nlpka/evaluations/storage/

@@ -1,0 +1,30 @@
+mode: clean
+
+corpus:
+    dir: high_quality/subset/0.2
+    name: text_near.txt
+    limit: 0
+
+rules:
+    text:
+        run: false
+        min_len: 25
+        remove: 
+            exact_dupl: true
+            last_newline: true
+            not_geo:
+                accuracy: 0.99
+                batch_size: 100000
+    word:
+        run: false
+        tokenizer: nltk_punct
+        remove:
+            near_dupl:
+                # MinHashLSH near duplication detection
+                lsh: 
+                    threshold: 0.8
+                    num_perm: 128
+                    # print: false
+    save:
+        sort_by_len: true
+        write_sents: kast # null |kast | nltkst | spacyst

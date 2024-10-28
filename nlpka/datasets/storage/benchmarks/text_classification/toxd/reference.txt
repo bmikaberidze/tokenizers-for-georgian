@@ -1,0 +1,3 @@
+Paper: Toxicity detection in online Georgian discussions
+Link: https://www.sciencedirect.com/science/article/pii/S2667096822000064
+GitHub: https://github.com/NLashkarashvili/Toxicity_Detection_in_Georgian_Discussions

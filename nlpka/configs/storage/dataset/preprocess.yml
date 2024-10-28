@@ -1,0 +1,90 @@
+mode: preprocess
+
+task:
+    category: language_modeling # language_modeling | text_classification | token_classification
+    name: mlm # Masked Language Modeling
+
+model:
+    architecture: roberta # bert | roberta | xlnet | electra | xlm
+    pretrained:
+        name: null
+        checkpoint: null
+        source: null # null | local | huggingface
+
+tokenizer:
+    source: local # local | huggingface
+    name: all_64k/roberta
+    type: byte_level_bpe # null | wordpiece | sentpiece
+    algorithm: null
+
+ds:
+    category: raw # benchmarks | corpora | collections | raw
+    dirs: high_quality/text_near/subset/0.2
+    name: text_near # text_near | kast_0.99_near_1000_ | lid_dedup_1000_
+    type: text # text | csv | huggingface_saved
+    comes_with_splits: 
+        train: false
+        test: false
+        validation: false
+    # category: corpora # benchmarks | corpora | collections | raw
+    # dirs: lpz
+    # name: lid_dedup_1000
+    # type: text # text | csv | huggingface_saved
+    # comes_with_splits: 
+    #     train: true
+    #     test: false
+    #     validation: false
+    input:
+        key: text
+    label: null
+    preproc_rules:
+        subset:
+            run: false
+            use: 0.01 # Use only (X*100)% of the dataset
+            save_as: txt # false | txt
+        tokenize:
+            run: true
+            pre_rules:
+                label:
+                    standardize_key: false
+                    name_to_id: false
+                split_sentences: kast # null | kast | nltkst | spacyst
+            rules:
+                max_length: 512
+                return_length: true
+                padding: false # max_length | true (longest) | false (do_not_pad) 
+                truncation: true
+                add_special_tokens: true
+                return_special_tokens_mask: false
+                return_token_type_ids: false
+                return_tensors: np
+                is_split_into_words: false
+            post_rules:
+                concat_samples:
+                    min_len: 16
+                    min_len_multiplier: 2
+                    padd: false
+                sort_by_len: true
+            save_as: false # false | huggingface
+        split_by_tokens_len:
+            run: true
+            treshold: 128
+            save_as: huggingface # false | huggingface
+        split:
+            run: true
+            test: 0.01
+            validation: 0.01
+            shuffle: true
+            save_as: huggingface # false | txt | huggingface
+            
+# While loading configuration 
+# this parameters are added to the environment variables
+env:
+    PYTORCH_CUDA_ALLOC_CONF: null # max_split_size_mb:128
+
+    # huggingface/tokenizers: The current process just got forked, after parallelism has already been used. 
+    # Disabling parallelism to avoid deadlocks...
+    # To disable this warning, you can either:
+    #         - Avoid using `tokenizers` before the fork if possible
+    #         - Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+    TOKENIZERS_PARALLELISM: 'true' # 'true' | 'false' 
