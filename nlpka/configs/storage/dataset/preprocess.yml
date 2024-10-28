@@ -5,7 +5,7 @@ task:
     name: mlm # Masked Language Modeling
 
 model:
-    architecture: roberta # bert | roberta | xlnet | electra | xlm
+    architecture: bert # bert | roberta | xlnet | electra | xlm
     pretrained:
         name: null
         checkpoint: null
@@ -13,27 +13,19 @@ model:
 
 tokenizer:
     source: local # local | huggingface
-    name: all_64k/roberta
-    type: byte_level_bpe # null | wordpiece | sentpiece
+    name: wiki_1k/bert
+    type: wordpiece # null | wordpiece | sentpiece
     algorithm: null
 
 ds:
-    category: raw # benchmarks | corpora | collections | raw
-    dirs: high_quality/text_near/subset/0.2
-    name: text_near # text_near | kast_0.99_near_1000_ | lid_dedup_1000_
+    category: corpora # benchmarks | corpora | collections | raw
+    dirs: wiki
+    name: kast_lid_dedup_1000_train # text_near | kast_0.99_near_1000_ | lid_dedup_1000_
     type: text # text | csv | huggingface_saved
     comes_with_splits: 
-        train: false
+        train: true
         test: false
         validation: false
-    # category: corpora # benchmarks | corpora | collections | raw
-    # dirs: lpz
-    # name: lid_dedup_1000
-    # type: text # text | csv | huggingface_saved
-    # comes_with_splits: 
-    #     train: true
-    #     test: false
-    #     validation: false
     input:
         key: text
     label: null
@@ -72,8 +64,8 @@ ds:
             save_as: huggingface # false | huggingface
         split:
             run: true
-            test: 0.01
-            validation: 0.01
+            test: 0.1
+            validation: 0.1
             shuffle: true
             save_as: huggingface # false | txt | huggingface
             

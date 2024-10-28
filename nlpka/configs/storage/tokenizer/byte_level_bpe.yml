@@ -7,13 +7,13 @@ model:
 corpora:
     dirs:
         # - corpora/cge
-        # - corpora/wiki
+        - corpora/wiki
+        # - raw/high_quality
         # - raw/all
-        - raw/all
     files:
         # - kast_lid_dedup_1000_train
-        # - kast_lid_dedup_1000_train
-        - text_near
+        - kast_lid_dedup_1000_train
+        # - text_near
         # - text_near/subset/0.2/text_near_train
 
 fast_model_args:
