@@ -144,3 +144,9 @@ This project is licensed under the **Non-Commercial Open Source License**.
 You may use, modify, and distribute this code for non-commercial purposes only. Any commercial use, redistribution, or sublicensing requires explicit permission from the author.
 
 **Disclaimer**: This software is provided "as-is" without any warranties. Use at your own risk.
+
+## Warning
+
+Please note that this repository does not include all the datasets and tokenizers we used in our work. As a result, some scripts may not run directly and may require adjustments.
+
+If you encounter any configuration issues or incompatibilities, please do not hesitate to contact us at [beso.mikaberidze@gmail.com](mailto:beso.mikaberidze@gmail.com).
