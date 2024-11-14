@@ -21,40 +21,6 @@ class EVALUATE:
     keys.labels = 'references'
     keys.predictions = 'predictions'
 
-    def __init__(self):
-        pass
-        # evaluate.list_evaluation_modules(
-        #     module_type=EvalTypesSE.METRIC,
-        #     include_community=False,
-        #     with_details=True
-        # )
-        # acc = evaluate.load('accuracy')
-        # print(acc.features)
-        # print(acc.description)
-        # print(acc)
-        # acc.description	        # A short description of the evaluation module.
-        # acc.citation	        # A BibTex string for citation when available.
-        # acc.features	        # A Features object defining the input format.
-        # acc.inputs_description	# This is equivalent to the modules docstring.
-        # acc.homepage	        # The homepage of the module.
-        # acc.license	            # The license of the module.
-        # acc.codebase_urls	    # Link to the code behind the module.
-        # acc.reference_urls	    # Additional reference URLs.
-        # clf_metrics = evaluate.combine(["accuracy", "f1", "precision", "recall"])
-        # result = clf_metrics.compute(predictions=[0, 1, 0], references=[0, 1, 1])
-
-        # hyperparams = {"model": "bert-base-uncased"}
-        # evaluate.save("./results/", experiment="run 42", **result, **hyperparams)
-        # data = [
-        # {"accuracy": 0.99, "precision": 0.8, "f1": 0.95, "latency_in_seconds": 33.6},
-        # {"accuracy": 0.98, "precision": 0.87, "f1": 0.91, "latency_in_seconds": 11.2},
-        # {"accuracy": 0.98, "precision": 0.78, "f1": 0.88, "latency_in_seconds": 87.6}, 
-        # {"accuracy": 0.88, "precision": 0.78, "f1": 0.81, "latency_in_seconds": 101.6}
-        # ]
-        # model_names = ["Model 1", "Model 2", "Model 3", "Model 4"]
-        # plot = radar_plot(data=data, model_names=model_names)
-        # plot.show()
-    
     @staticmethod
     def get_compute_metrics(config, label_pad_id, metric_prefix, model_path):
 
@@ -78,8 +44,8 @@ class EVALUATE:
             # we get "predictions" instead of "logits" in the eval_pred tuple.
             predictions, labels = eval_pred
             # print(predictions.shape, labels.shape); exit();
-            # if any of the predictions or labels is None, raise an error
 
+            # if any of the predictions or labels is None, raise an error
             if predictions is None or labels is None:
                 raise ValueError("predictions or labels are None")
 
@@ -187,74 +153,6 @@ class EVALUATE:
             # print(predictions.shape, labels.shape)
             return predictions
         return preprocess_logits_for_metrics
-
-    @staticmethod
-    def compute_word_similarity(model, dataset, tokenizer):
-        import torch
-        from scipy.stats import pearsonr, spearmanr
-        from scipy.spatial.distance import cosine
-
-        # Function to compute the embedding of a word
-        def get_word_embedding(word, tokenizer, model):
-            inputs = tokenizer(word, return_tensors="pt")
-            inputs.pop("token_type_ids", None)
-            with torch.no_grad():
-                outputs = model(**inputs)
-            # Use the mean of the last hidden states as the word embedding
-            return outputs.last_hidden_state.mean(dim=1)
-
-        # Function to calculate cosine similarity
-        def cosine_similarity(embedding1, embedding2):
-            # Convert embeddings to 1D numpy arrays
-            emb1 = embedding1.squeeze().numpy()
-            emb2 = embedding2.squeeze().numpy()
-            return 1 - cosine(emb1, emb2)
-
-        # Evaluate the model
-        model.eval()
-        similarities = []
-        for row in dataset:
-            word1, word2, true_scor = row['word1'], row['word2'], row['labels']/10
-            embedding1 = get_word_embedding(word1, tokenizer, model)
-            embedding2 = get_word_embedding(word2, tokenizer, model)
-            sim_score = cosine_similarity(embedding1, embedding2)
-            similarities.append((word1, word2, sim_score, true_scor))
-
-        # Print results
-        for i, (word1, word2, sim_score, true_score) in enumerate(similarities):
-            print(f"{word1} - {word2}: Model Score = {sim_score}, True Score = {true_score}")
-
-        predicted_scores = [score for _, _, score, _ in similarities]
-        true_scores = [true_score for _, _, _, true_score in similarities]
-
-        # Calculate Pearson and Spearman correlations
-        pearson_corr, _ = pearsonr(predicted_scores, true_scores)
-        spearman_corr, _ = spearmanr(predicted_scores, true_scores)
-
-        print(f"Pearson Correlation: {pearson_corr}")
-        print(f"Spearman Correlation: {spearman_corr}")
-
-        # DistilBERT
-        # Pearson Correlation: 0.13173808507590326
-        # Spearman Correlation: 0.07167651261402776
-
-        # Uncased BERT
-        # Pearson Correlation: 0.23983917671268257
-        # Spearman Correlation: 0.20366549375439327
-
-        # Cased BERT
-        # Pearson Correlation: 0.11820483512012278
-        # Spearman Correlation: 0.052407640825769625
-
-        # XLM-RoBERTa
-        # Pearson Correlation: -0.056036807184180665
-        # Spearman Correlation: -0.06704637938595721
-
-        # jnz/electra-ka
-        # Pearson Correlation: 0.1345049301808912
-        # Spearman Correlation: 0.11931619828784085
-
-
 
 if __name__ == '__main__':
     EVALUATE()

@@ -1,4 +1,4 @@
-# ICNLSP 2024: A Comparison of Different Tokenization Methods for the Georgian Language
+# ICNLSP 2024: [A Comparison of Different Tokenization Methods for the Georgian Language](https://aclanthology.org/2024.icnlsp-1.22/)
 
 ## Abstract
 While the impact of tokenization on language modeling is well-researched in richly resourced languages, fewer studies on this topic exist for challenging low-resource languages.
