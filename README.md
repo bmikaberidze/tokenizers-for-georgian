@@ -1,4 +1,5 @@
-# ICNLSP 2024: [A Comparison of Different Tokenization Methods for the Georgian Language](https://aclanthology.org/2024.icnlsp-1.22/)
+# A Comparison of Different Tokenization Methods for the Georgian Language 
+ICNLSP 2024; available in the [ACL Anthology](https://aclanthology.org/2024.icnlsp-1.22/).
 
 ## Abstract
 While the impact of tokenization on language modeling is well-researched in richly resourced languages, fewer studies on this topic exist for challenging low-resource languages.
@@ -17,8 +18,8 @@ Taken together, our comprehensive evaluation of tokenizers will be highly valuab
 First, clone this repository to your local machine:
 
 ```bash
-git clone https://git.opendfki.de/philipp.mueller/icnlsp24.git
-cd icnlsp24
+git clone https://github.com/bmikaberidze/tokenizers-for-georgian.git
+cd tokenizers-for-georgian
 ```
 
 ### Step 2: Set Up the Environment
